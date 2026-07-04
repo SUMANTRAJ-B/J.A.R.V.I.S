@@ -1,0 +1,25 @@
+# Node dependencies
+node_modules/
+
+# WhatsApp Authentication
+auth/
+
+# Environment Variables
+.env
+
+# Logs
+*.log
+
+# Operating System
+Thumbs.db
+.DS_Store
+
+# VS Code
+.vscode/settings.json
+
+# Temporary Files
+temp/
+cache/
+
+# Screenshots
+screenshots/

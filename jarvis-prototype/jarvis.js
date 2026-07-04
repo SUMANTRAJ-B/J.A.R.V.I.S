@@ -2,6 +2,8 @@ const core = require("../JARVIS-core/src/core");
 
 const { detectIntent } = require("./intent");
 
+const monitor = require("./monitor");
+
 const MODEL = "qwen2.5:3b";
 
 const {
@@ -45,8 +47,6 @@ async function askJarvis(message) {
 
         const intent = detectIntent(message);
 
-        console.log("INTENT:", intent.mode);
-
         const prompt =
             intent.mode === "action"
                 ? actionPrompt()
@@ -59,8 +59,6 @@ async function askJarvis(message) {
             content: message
 
         });
-
-        console.log("MODE:", intent.mode);
 
         /*console.log(
             JSON.stringify(conversationHistory, null, 2)
@@ -94,14 +92,30 @@ async function askJarvis(message) {
             }
         );
 
-        console.log("STATUS:", response.status);
-        console.log("OK:", response.ok);
-
         const raw = await response.text();
 
         //console.log(raw);
 
         const data = JSON.parse(raw);
+
+        monitor.decision({
+
+            intent: intent.mode,
+
+            mode: intent.mode,
+
+            prompt:
+                intent.mode === "action"
+                    ? "Action Prompt"
+                    : "Conversation Prompt",
+
+            model: MODEL,
+
+            status: response.status,
+
+            ok: response.ok
+
+        });
 
         const assistantReply = data.message?.content || "";
 
@@ -136,10 +150,15 @@ async function askJarvis(message) {
     }
     catch (error) {
 
-        console.error(
-            "JARVIS ERROR:",
-            error
-        );
+        monitor.error({
+
+            source: "Jarvis",
+
+            message: error.message,
+
+            details: error.stack
+
+        });
 
         return JSON.stringify({
 

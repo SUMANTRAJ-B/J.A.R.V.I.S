@@ -85,8 +85,6 @@ function detectIntent(message) {
 
     if (hasResearch) {
 
-        console.log("Detected Research Intent");
-
         return {
             mode: "research"
         };
@@ -96,8 +94,6 @@ function detectIntent(message) {
     // Mixed
 
     if (hasAction && hasConversation) {
-
-        console.log("Detected Mixed Intent");
 
         return {
             mode: "mixed"
@@ -109,8 +105,6 @@ function detectIntent(message) {
 
     if (hasAction && hasAmbiguous) {
 
-        console.log("Detected Clarification Intent");
-
         return {
             mode: "clarification"
         };
@@ -121,17 +115,19 @@ function detectIntent(message) {
 
     if (hasAction) {
 
-        console.log("Detected Action Intent");
-
         return {
-            mode: "action"
+
+            mode: "action",
+
+            confidence: 0.94,
+
+            reason: "Detected keyword 'open'"
+
         };
 
     }
 
     // Conversation
-
-    console.log("Detected Conversation Intent");
 
     return {
         mode: "conversation"

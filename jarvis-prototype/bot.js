@@ -14,6 +14,8 @@ const tools = require("./tools");
 
 const monitor = require("./monitor");
 
+const probe = require("./probe");
+
 const botMessages = new Set();
 
 const pendingSelections = {};
@@ -96,10 +98,15 @@ return {
     }
     catch (error) {
 
-        console.error(
-            "TOOL ERROR:",
-            error
-        );
+        monitor.error({
+
+            source: "Tool Engine",
+
+            message: error.message,
+
+            details: error.stack
+
+        });
 
         return {
 
@@ -221,6 +228,20 @@ async function startBot() {
 
                 const msg =
                     m.messages?.[0];
+                
+                const messageType =
+                    Object.keys(msg.message || {})[0];
+
+                const ALLOWED_MESSAGE_TYPES = [
+                    "conversation",
+                    "extendedTextMessage"
+                ];
+
+                if (!ALLOWED_MESSAGE_TYPES.includes(messageType)) {
+                    return;
+                }
+
+                probe.inspect(msg);
 
                 if (!msg) return;
                 if (!msg.message) return;
@@ -523,9 +544,26 @@ if (
 ) {
 
     toolOutput =
-        await executeTool(
-            result
-        );
+    await executeTool(result);
+
+    monitor.execution({
+
+        mode: result.tool === "none"
+            ? "Conversation"
+            : "Action",
+
+        tool: result.tool,
+
+        success: toolOutput
+            ? toolOutput.success
+            : true,
+
+        reason: toolOutput
+            ? toolOutput.error
+            : null
+
+    });
+
 }
 
     if (
@@ -588,35 +626,13 @@ catch {
 
 }
 
-console.log(
-    "═══════════════════════════════"
-);
+monitor.response({
 
-console.log(
-    "🤖 JARVIS ONLINE"
-);
+    user: text,
 
-console.log(
-    "═══════════════════════════════"
-);
+    jarvis: replyText
 
-console.log("");
-
-console.log(
-    `👤 ${text}`
-);
-
-console.log("");
-
-console.log(
-    `🤖 ${replyText}`
-);
-
-console.log("");
-
-console.log(
-    "═══════════════════════════════"
-);
+});
 
 const sent =
     await sock.sendMessage(
@@ -626,6 +642,19 @@ const sent =
         }
     );
 
+    monitor.summary({
+
+        model: "qwen2.5:3b",
+
+        llmTime: Date.now() - start,
+
+        totalTime: Date.now() - start,
+
+        status: "Success"
+
+    });
+
+
 botMessages.add(
     sent.key.id
 );
@@ -633,10 +662,15 @@ botMessages.add(
             }
             catch (error) {
 
-                console.error(
-                    "BOT ERROR:",
-                    error
-                );
+                monitor.error({
+
+                    source: "Bot",
+
+                    message: error.message,
+
+                    details: error.stack
+
+                });
             }
         }
     );
